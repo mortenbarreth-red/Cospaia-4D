@@ -50,6 +50,7 @@ Bruk dette bare på intern hosting eller i private repoer med privat Pages.
 3. **Koble**: Klikk en aktivitet og velg elementer i modellen. Du kan klikke dem (Ctrl for flere), eller filtrere og bruke «Velg synlige». Trykk så **Koble valgte**. **Foreslå** og **Autokoble** leser etasje og elementtype ut fra aktivitetsnavnet, for eksempel «Vegger U2».
 4. **Se koblinger**: Klikk en aktivitet, så blir de koblede elementene blå. Klikk et element, så blir aktivitetene det hører til markert i rødt.
 5. **Spill av**: ▶ eller mellomromstasten. Pågår vises i oransje. Ikke startet kan skjules eller vises som skygge.
+   Du kan også skrive inn en dato i datofeltet under modellen (Enter) eller trykke **I dag**. Visningen viser da prosjektet slik det står den dagen.
 6. **Lagre**: **Lagre** (Ctrl+S) og **Lagre som …** skriver en `.4d.json`-fil på din PC. I Chrome og Edge lagres det direkte til samme fil. I andre nettlesere lastes fila ned. **Åpne 4D-fil** fortsetter der du slapp.
 
 ### Om 4D-fila
@@ -58,6 +59,17 @@ Bruk dette bare på intern hosting eller i private repoer med privat Pages.
 - Koblingene lagres på elementenes **IFC GlobalId**, som følger elementet mellom eksporter fra Archicad. Elementer som slettes og tegnes på nytt får ny GlobalId og må kobles på nytt.
 - IFC-filene kan bakes inn (gzip-komprimert). Da åpnes alt med én fil. Hvis de ikke bakes inn, må de samme IFC-filene legges til etter åpning.
 - Importeres en oppdatert plan, beholdes koblingene. Aktivitetene matches på navn, deretter på Unik ID.
+
+## Navigasjon i 3D (begge verktøyene)
+
+| Handling | Mus |
+|---|---|
+| Rotere | Venstre knapp og dra. Modellen roterer rundt punktet du trykket på (vist med en oransje prikk). |
+| Panorere | Høyre knapp, eller Shift + venstre knapp |
+| Zoome | Hjulet. Zoomer mot musepekeren. |
+| Velge | Klikk. Ctrl/Shift + klikk for flere. |
+| Fast rotasjonssenter | Dobbeltklikk på et punkt |
+| Panelbredde | Dra i skillelinjene mellom panelene og modellen. Dobbeltklikk for standard. Bredden huskes. |
 
 ## Mappestruktur
 

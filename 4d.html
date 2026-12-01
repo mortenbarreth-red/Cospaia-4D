@@ -21,6 +21,11 @@
  --go:#e07b00;--done:light-dark(#0b4f8a,#6fa8dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+.split{background:var(--line);cursor:col-resize;position:relative;touch-action:none;z-index:2}
+.split::after{content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px}
+.split:hover,.split.drag,.split:focus-visible{background:var(--blue);outline:none}
+body.resizing{cursor:col-resize;user-select:none}
+
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Literata,Georgia,serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
@@ -36,10 +41,10 @@ header h1{font-size:20px;font-weight:600;margin:0 6px 0 0;line-height:1.1}
 header .file{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30ch}
 header .sp{flex:1}
 .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.main{display:grid;grid-template-columns:240px minmax(0,1fr) 430px;min-height:0}
+.main{display:grid;grid-template-columns:var(--lw,240px) 6px minmax(0,1fr) 6px var(--rw,430px);min-height:0}
 aside{background:var(--panel);overflow:auto;min-height:0}
-.left{border-right:1px solid var(--line);padding:12px 14px}
-.right{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.left{padding:12px 14px}
+.right{display:flex;flex-direction:column}
 h2{font-size:15px;font-weight:600;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h2:first-child{margin-top:0}
 h2 small{font-weight:400;font-size:13px}
@@ -63,7 +68,8 @@ h2 small a{color:var(--blue);cursor:pointer;text-decoration:underline;margin-lef
 .drop{outline:3px dashed var(--blue);outline-offset:-10px}
 .timeline{border-top:1px solid var(--line);padding:8px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--bg)}
 .timeline input[type=range]{width:100%;accent-color:var(--go);height:28px}
-.timeline .now{font-variant-numeric:tabular-nums;font-weight:600;min-width:7.5em;text-align:right}
+.timeline .now{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.timeline input[type=date]{font-weight:600;font-variant-numeric:tabular-nums;min-width:9.5em}
 .legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);align-items:center}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -71,6 +77,11 @@ h2 small a{color:var(--blue);cursor:pointer;text-decoration:underline;margin-lef
 .tabs button[aria-selected=true]{border-bottom-color:var(--blue);font-weight:600}
 .pane{overflow:auto;padding:12px 14px;flex:1;min-height:0}
 .pane[hidden]{display:none}
+#pane-act:not([hidden]){display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#taskCard,#pane-act>.row{flex:none}
+#taskCard .card{margin-bottom:8px}
+#gantt{flex:1;min-height:0;overflow:auto;margin:0 -14px;padding:0 14px 12px;overscroll-behavior:contain}
+.qline{font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 14px}.qline b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14px}
 .card{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;margin-bottom:10px}
 .card h3{margin:0 0 4px;font-size:16px}
@@ -104,7 +115,7 @@ tr.sub td{font-size:12.5px;color:var(--mute);padding-top:2px;padding-bottom:2px}
 .sum .bar{background:var(--ink);height:6px;top:5px}
 .bar.ms{width:10px!important;height:10px;transform:translateX(-5px) rotate(45deg);background:var(--ink)}
 .bar.rv{background:color-mix(in srgb,#db2777 65%,transparent)}.bar.tmp{background:color-mix(in srgb,#8b5cf6 60%,transparent)}
-.scale{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;font-size:11.5px;color:var(--mute);padding:0 4px 4px;border-bottom:1px solid var(--line);position:sticky;top:-12px;background:var(--panel);z-index:1}
+.scale{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;font-size:11.5px;color:var(--mute);padding:0 4px 4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
 .scale .ticks{position:relative;height:16px}
 .scale .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:3px 10px;margin:0 0 10px;font-size:13.5px}
@@ -114,6 +125,7 @@ summary{cursor:pointer;padding:6px 10px;font-weight:600;font-size:14px}
 details dl{padding:4px 10px 8px}
 .empty{color:var(--mute);font-size:14px}
 .models .chk{align-items:flex-start}
+.models .chk>span{overflow-wrap:anywhere;flex:1}
 .models .x{margin-left:auto;border:0;background:none;min-height:20px;padding:0 4px;color:var(--mute)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:9;padding:12px}
 .modal[hidden]{display:none}
@@ -122,14 +134,15 @@ details dl{padding:4px 10px 8px}
 .modal textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;max-width:90vw}
 .toast.on{opacity:1}
-@media(max-width:1200px){.main{grid-template-columns:220px minmax(0,1fr) 380px}}
+@media(max-width:1200px){.main{grid-template-columns:var(--lw,220px) 6px minmax(0,1fr) 6px var(--rw,380px)}}
 @media(max-width:960px){
  body{overflow:auto}.app{height:auto;min-height:100dvh}
- .main{grid-template-columns:minmax(0,1fr)}
+ .main{grid-template-columns:minmax(0,1fr)}.split{display:none}
  .center{order:1}.viewer{height:58vh}.right{order:2;border-left:0;border-top:1px solid var(--line)}.left{order:3;border-right:0;border-top:1px solid var(--line)}
  .pane{overflow:visible;max-height:none}.scale{top:0}
+ #pane-act:not([hidden]){display:block}#pane-act #taskCard{position:sticky;top:0;z-index:2;background:var(--panel);padding-top:4px}#gantt{max-height:65vh;margin:0;padding:0}
  .tools{flex-direction:row;flex-wrap:wrap;left:8px;right:8px;top:auto;bottom:8px}.tools button{min-height:34px;padding:4px 10px;font-size:14px}
- .timeline{grid-template-columns:auto auto minmax(0,1fr)}.timeline .now{grid-column:1/-1;text-align:left}}
+ .timeline{grid-template-columns:auto auto minmax(0,1fr)}.timeline .now{grid-column:1/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <script type="importmap">{"imports":{
@@ -167,6 +180,7 @@ details dl{padding:4px 10px 8px}
   <select id="colorMode" style="width:100%"><option value="class">Etter elementtype</option><option value="storey">Etter etasje</option><option value="link">Koblet / ikke koblet</option><option value="model">Modellens farger</option></select>
   <label class="chk" style="margin-top:6px"><input type="checkbox" id="edgesChk" checked> Vis kanter</label>
  </aside>
+ <div class="split" id="splitL" role="separator" aria-orientation="vertical" tabindex="0" title="Dra for å endre bredde · dobbeltklikk for standard"></div>
  <div class="center">
  <section class="viewer" id="viewer">
   <canvas id="cv"></canvas>
@@ -186,7 +200,7 @@ details dl{padding:4px 10px 8px}
   <button id="playBtn" type="button" aria-label="Spill av" style="min-width:44px;justify-content:center">▶</button>
   <select id="speed" aria-label="Hastighet"><option value="2">2 dager/s</option><option value="7" selected>1 uke/s</option><option value="14">2 uker/s</option><option value="30">1 mnd/s</option></select>
   <input type="range" id="slider" min="0" max="1" step="1" value="0" aria-label="Dato">
-  <span class="now" id="nowTxt">–</span>
+  <span class="now"><input type="date" id="dateInp" aria-label="Gå til dato" title="Skriv eller velg en dato – visningen viser prosjektet slik det står den dagen" disabled><button id="todayBtn" type="button" title="Gå til dagens dato">I dag</button></span>
   <div class="legend">
    <label class="chk" style="padding:0"><input type="checkbox" id="simChk"> 4D-visning</label>
    <label>Ikke koblet <select id="unlinked" style="min-height:30px;font-size:14px"><option value="ghost">skygge</option><option value="hide">skjul</option><option value="show">vis</option></select></label>
@@ -195,6 +209,7 @@ details dl{padding:4px 10px 8px}
   </div>
  </div>
  </div>
+ <div class="split" id="splitR" role="separator" aria-orientation="vertical" tabindex="0" title="Dra for å endre bredde · dobbeltklikk for standard"></div>
  <aside class="right">
   <div class="tabs" role="tablist">
    <button role="tab" aria-selected="true" data-tab="act" type="button">Aktiviteter</button>
@@ -454,6 +469,37 @@ $('#showAll').onclick=()=>{S.iso=null;S.hidden.clear();render4D();renderQty()};
 const ray=new THREE.Raycaster();const ptr=new THREE.Vector2();
 function pick(ev){const r=cv.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,camera);
  const hits=ray.intersectObjects(visibleMeshes(),false);return hits.find(h=>!h.object.material.transparent)||hits[0]||null}
+/* ---------- roter rundt punktet under musepekeren ---------- */
+controls.enableRotate=false;controls.zoomToCursor=true;
+const pivotMark=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xe07b00,depthTest:false,transparent:true,opacity:.9}));
+pivotMark.renderOrder=999;pivotMark.visible=false;scene.add(pivotMark);
+const ptrs=new Set();let rot=null;
+const UPV=new THREE.Vector3(0,1,0);
+cv.addEventListener('pointerdown',ev=>{ptrs.add(ev.pointerId);
+ if(ptrs.size>1){rot=null;pivotMark.visible=false;needs=true;return}
+ if(ev.button!==0||ev.shiftKey||ev.ctrlKey||ev.metaKey)return;
+ const h=pick(ev);let p;
+ if(h)p=h.point.clone();
+ else{const r=cv.getBoundingClientRect();ptr.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,camera);
+  p=ray.ray.at(camera.position.distanceTo(controls.target),new THREE.Vector3())}
+ rot={x:ev.clientX,y:ev.clientY,p};pivotMark.position.copy(p);pivotMark.scale.setScalar(Math.max(.02,camera.position.distanceTo(p)*.007));
+ try{cv.setPointerCapture(ev.pointerId)}catch{}});
+cv.addEventListener('pointermove',ev=>{if(!rot||ptrs.size>1)return;
+ const dx=ev.clientX-rot.x,dy=ev.clientY-rot.y;if(!pivotMark.visible&&Math.hypot(dx,dy)<4)return;
+ pivotMark.visible=true;rot.x=ev.clientX;rot.y=ev.clientY;
+ const k=2*Math.PI/Math.max(200,cv.clientHeight);
+ const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+ const el=Math.asin(THREE.MathUtils.clamp(fwd.y,-1,1));const lim=THREE.MathUtils.degToRad(88);
+ const pitch=THREE.MathUtils.clamp(el-dy*k,-lim,lim)-el;
+ const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);right.y=0;
+ const q=new THREE.Quaternion().setFromAxisAngle(UPV,-dx*k);
+ if(right.lengthSq()>1e-8)q.multiply(new THREE.Quaternion().setFromAxisAngle(right.normalize(),pitch));
+ const p=rot.p;
+ camera.position.sub(p).applyQuaternion(q).add(p);controls.target.sub(p).applyQuaternion(q).add(p);
+ camera.quaternion.premultiply(q);camera.lookAt(controls.target);controls.update();needs=true});
+const endRot=ev=>{ptrs.delete(ev.pointerId);if(!ptrs.size||rot){rot=null;pivotMark.visible=false;needs=true}};
+cv.addEventListener('pointerup',endRot);cv.addEventListener('pointercancel',endRot);
+window.__view={camera,controls,pivot:pivotMark};
 let down=null;
 cv.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY}});
 cv.addEventListener('pointerup',ev=>{if(!down||Math.hypot(ev.clientX-down.x,ev.clientY-down.y)>5||ev.button!==0)return;const h=pick(ev);const add=ev.ctrlKey||ev.metaKey||ev.shiftKey;
@@ -561,7 +607,7 @@ function renderTaskCard(){
  <span>${nf0.format(own.size)} koblet${t.summary?` (${nf0.format(deep.size)} med underaktiviteter)`:''}</span></div>
  <div class="row"><button class="pri" id="linkBtn" type="button" ${ns?'':'disabled'}>Koble valgte (${nf0.format(ns)})</button><button id="unlinkBtn" type="button" ${ns?'':'disabled'}>Fjern valgte</button>
  <button id="showLinked" type="button" ${deep.size?'':'disabled'}>Vis koblede</button><button id="suggestBtn" type="button">Foreslå</button><button id="clearLinks" type="button" ${own.size?'':'disabled'}>Fjern alle</button></div>
- ${deep.size?`<dl style="margin:0"><dt>Volum</dt><dd>${fmt(r.V,nf2)} m³${r.est?' <span class="est">(delvis beregnet)</span>':''}</dd>${r.mixed?'':`<dt>Areal</dt><dd>${fmt(r.A,nf1)} m²</dd><dt>Lengde</dt><dd>${fmt(r.L,nf1)} m</dd>`}</dl>`:''}</div>`;
+ ${deep.size?`<div class="qline">${r.V!=null?`<span>Volum <b>${nf2.format(r.V)} m³</b>${r.est?' <span class="est" title="Noe av volumet er beregnet fra geometrien">≈</span>':''}</span>`:''}${r.A!=null?`<span>Areal <b>${nf1.format(r.A)} m²</b></span>`:''}${r.L!=null?`<span>Lengde <b>${nf1.format(r.L)} m</b></span>`:''}</div>`:''}</div>`;
  $('#kindSel').value=t.kind||'build';
  $('#kindSel').onchange=ev=>{t.kind=ev.target.value;rebuildIndex();render4D();renderGantt();setDirty(true)};
  $('#linkBtn').onclick=()=>{const s=S.links.get(t.uid)||new Set();for(const k of S.sel)s.add(S.els.get(k).guid);S.links.set(t.uid,s);const n=S.sel.size;setSel([]);refreshAll();toast(`${n} elementer koblet til «${t.name}»`)};setDirty(true);
@@ -595,13 +641,21 @@ $('#autoBtn').onclick=()=>{if(!S.tasks.length||!S.els.size)return toast('Last in
  $('#autoOk').onclick=()=>{for(const[t,k]of prop){const s=S.links.get(t.uid)||new Set();k.forEach(x=>s.add(S.els.get(x).guid));S.links.set(t.uid,s)}modal('');refreshAll();toast(`${nf0.format(total)} elementer koblet`);setDirty(true)}};
 
 /* ---------- tidslinje ---------- */
-function updateDate(){const has=S.tasks.length>0;$('#nowTxt').textContent=has?fd(S.now):'–';$('#dateBig').hidden=!(has&&S.sim);
+const isoDay=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function updateDate(){const has=S.tasks.length>0;const di=$('#dateInp');di.disabled=!has;$('#todayBtn').disabled=!has;if(has){di.min=isoDay(S.t0);di.max=isoDay(S.t1)}if(document.activeElement!==di)di.value=has?isoDay(S.now):'';$('#dateBig').hidden=!(has&&S.sim);
  if(has&&S.sim){$('#dateTxt').textContent=dLong.format(new Date(S.now));const act=S.tasks.filter(t=>!t.summary&&S.now>=t.start&&S.now<t.finish);
   $('#actTxt').innerHTML=act.length?'Pågår: '+act.slice(0,4).map(t=>`<b>${esc(t.name)}</b>`).join(', ')+(act.length>4?` og ${act.length-4} til`:''):'Ingen aktiviteter pågår'}
  $('#gantt').style.setProperty('--now',pct(S.now)+'%')}
 function setDate(t){S.now=Math.min(S.t1,Math.max(S.t0,t));$('#slider').value=Math.round((S.now-S.t0)/DAY);if(!S.sim){S.sim=true;$('#simChk').checked=true}render4D();updateDate();renderQtyLazy()}
 let qT;const renderQtyLazy=()=>{clearTimeout(qT);qT=setTimeout(renderQty,250)};
 $('#slider').addEventListener('input',ev=>setDate(S.t0+(+ev.target.value)*DAY));
+function gotoDay(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m||!S.tasks.length)return;
+ let t=new Date(+m[1],m[2]-1,+m[3],12).getTime();
+ if(t<S.t0){toast('Datoen er før planen starter ('+fd(S.t0)+') – viser første dag');t=S.t0}else if(t>S.t1){toast('Datoen er etter planen slutter ('+fd(S.t1)+') – viser siste dag');t=S.t1}
+ if(S.playing)togglePlay();setDate(t);$('#dateInp').value=isoDay(S.now)}
+$('#dateInp').addEventListener('change',ev=>gotoDay(ev.target.value));
+$('#dateInp').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();gotoDay(ev.target.value);ev.target.blur()}});
+$('#todayBtn').onclick=()=>gotoDay(isoDay(Date.now()));
 $('#simChk').addEventListener('change',ev=>{S.sim=ev.target.checked;render4D();updateDate();renderQty()});
 let last=0;
 function togglePlay(){if(!S.tasks.length)return toast('Importer en fremdriftsplan først');S.playing=!S.playing;$('#playBtn').textContent=S.playing?'❚❚':'▶';$('#playBtn').setAttribute('aria-label',S.playing?'Pause':'Spill av');
@@ -738,6 +792,22 @@ $('#sampleBtn').onclick=()=>loadSample();
  ov('Kom i gang','Legg til én eller flere IFC-filer og importer en fremdriftsplan (MS Project: Fil › Lagre som › XML). Har du lagret en 4D-fil tidligere, åpner du den med «Åpne 4D-fil». Alle filer leses lokalt i nettleseren din.');
  try{const r=await fetch('samples/eksempel.4d.json',{method:'HEAD'});if(r.ok)$('#sampleBtn').hidden=false}catch{}
 })();
+/* ---------- justerbare sidepaneler ---------- */
+{const mainEl=document.querySelector('.main');const KEY='split:'+location.pathname.split('/').pop()+':';
+ const setW=(k,v)=>mainEl.style.setProperty(k,Math.round(v)+'px');
+ for(const [id,k,side] of [['#splitL','--lw',1],['#splitR','--rw',-1]]){const sp=document.querySelector(id);if(!sp)continue;
+  const panel=()=>side>0?sp.previousElementSibling:sp.nextElementSibling;
+  const clampW=w=>Math.max(170,Math.min(window.innerWidth*.6,w));
+  const saved=+store.get(KEY+k,0);if(saved)setW(k,clampW(saved));
+  const done=()=>{if(typeof renderGantt==='function')renderGantt()};
+  sp.addEventListener('pointerdown',ev=>{ev.preventDefault();try{sp.setPointerCapture(ev.pointerId)}catch{}sp.classList.add('drag');document.body.classList.add('resizing');
+   const x0=ev.clientX,w0=panel().getBoundingClientRect().width;
+   const mv=e=>{const w=clampW(w0+(e.clientX-x0)*side);setW(k,w);store.set(KEY+k,Math.round(w))};
+   const up=()=>{sp.classList.remove('drag');document.body.classList.remove('resizing');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);sp.removeEventListener('pointercancel',up);done()};
+   sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up)});
+  sp.addEventListener('dblclick',()=>{mainEl.style.removeProperty(k);store.set(KEY+k,'');done()});
+  sp.addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;ev.preventDefault();
+   const w=clampW(panel().getBoundingClientRect().width+(ev.key==='ArrowRight'?24:-24)*side);setW(k,w);store.set(KEY+k,Math.round(w));done()})}}
 }
 </script>
 </body>
